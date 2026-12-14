@@ -1,80 +1,62 @@
 # Kenya Forest Tracker
 
-## 1. What is the problem?
+A simple web app for recording tree-planting activities at Kenyan forest reserves, built with Python, Streamlit and MongoDB.
 
-Forest reserves and community groups may organize tree-planting activities, but keeping track of these activities manually can become difficult.
+🔗 **Live demo:** https://kenya-forest-tracker.streamlit.app/
 
-Important information such as **where trees were planted, when they were planted, and how many trees were planted** can end up scattered across notebooks, spreadsheets, or other records.
+> The demo uses test data and anyone can edit it. If it shows a connection error, the free database may be asleep.
 
-The Kenya Forest Tracker is a simple application designed to help forest reserves keep organized records of their tree-planting activities, including community and charity events.
+Built in one week as the end-of-module project for the Python module at Zindua School (Sep 2026).
 
----
+## Features
 
-## 2. What tools did I use?
+- Register forest reserves (name, county, location)
+- Add planting records (reserve, date, number of trees)
+- View all reserves and planting records
+- Update the number of trees in a record
+- Delete planting records
 
-I used the following tools to build the application:
+## Tech stack
 
-* **Python** — used to build the application logic.
-* **Streamlit** — used to create the web interface.
-* **MongoDB** — used to store forest reserve and tree-planting records.
-* **PyMongo** — used to connect Python to MongoDB and perform database operations.
-* **python-dotenv** — used to manage the MongoDB connection string through environment variables.
+- **Python**: application logic
+- **Streamlit**: web interface
+- **MongoDB Atlas + PyMongo**: database
+- **python-dotenv**: keeps the database connection string out of the code
 
-The application uses two main collections:
+## Data model
 
-### Forest Reserves
+| Collection | Fields |
+|---|---|
+| `forest_reserves` | name, county, location |
+| `planting_records` | forest_reserve_id, date, trees_planted |
 
-* ID
-* Name
-* County
-* Location
+Each planting record links to its reserve through the reserve's MongoDB ID.
 
-### Planting Records
+## Getting started
 
-* ID
-* Forest Reserve
-* Date
-* Number of Trees Planted
+1. Clone the repo
+   ```bash
+   git clone https://github.com/james-mutunga/Python-Capstone-Project.git
+   cd Python-Capstone-Project
+   ```
+2. Create a virtual environment and install dependencies
+   ```bash
+   python -m venv venv
+   venv\Scripts\activate        # Windows
+   pip install -r requirements.txt
+   ```
+3. Create a `.env` file with your MongoDB connection string
+   ```
+   MONGO_URI=your_connection_string_here
+   ```
+4. Run the app
+   ```bash
+   streamlit run app.py
+   ```
 
-The application connects the planting records to the forest reserve they belong to using the forest reserve's MongoDB ID.
+## Limitations and what I learned
 
----
-
-## 3. What insights or solutions do I want to discover?
-
-The main goal is to make tree-planting records easier to create, access, and maintain.
-
-The application allows users to:
-
-* Register a forest reserve.
-* Record a tree-planting activity.
-* Record the date of the activity.
-* Record the number of trees planted.
-* View previous planting activities.
-* Update incorrect or changing records.
-* Delete records that are no longer needed.
-
-An important future opportunity would be to use the collected records to answer questions such as:
-
-* How many trees has a forest reserve planted over time?
-* How frequently are planting activities taking place?
-* Which locations are participating in planting activities?
-* How many trees are being planted through community events?
-
-This would turn the application from simply storing records into a tool that can help organizations understand their tree-planting activities.
-
----
-
-## 4. How would a community benefit from this work?
-
-The application provides a simple way for forest reserves and community groups to maintain organized tree-planting records.
-
-Instead of relying entirely on scattered or paper-based records, planting activities can be stored in one database and accessed through the application.
-
-This can help communities:
-
-* **Improve record keeping** by keeping planting information in one place.
-* **Reduce manual paperwork** when recording planting activities.
-* **Track progress** by keeping a history of planting events.
-* **Improve accountability** by maintaining records of when and where planting activities happened.
-* **Support future decision-making** by providing historical data that can later be
+- The app records **trees planted, not trees that survive**. Planting a tree is not the same as growing one.
+- Kenya already records planting nationally through the **JazaMiti** app, so the bigger open problem is tracking survival after planting.
+- Updates only change the tree count. Dates and reserves can't be edited.
+- I chose the problem without speaking to forest managers. Next time I'd validate the problem with real users before building.
