@@ -13,8 +13,9 @@ Built in one week as the end-of-module project for the Python module at Zindua S
 - Register forest reserves (name, county, location)
 - Add planting records (reserve, date, number of trees)
 - View all reserves and planting records
-- Update the number of trees in a record
-- Delete planting records
+- Update reserve details, and the number of trees in a record
+- Delete planting records and reserves (a reserve can't be deleted while it still has planting records)
+- Tabs, tables and a dark green theme for easy navigation
 
 ## Tech stack
 
@@ -58,5 +59,5 @@ Each planting record links to its reserve through the reserve's MongoDB ID.
 
 - The app records **trees planted, not trees that survive**. Planting a tree is not the same as growing one.
 - Kenya already records planting nationally through the **JazaMiti** app, so the bigger open problem is tracking survival after planting.
-- Updates only change the tree count. Dates and reserves can't be edited.
+- Planting record updates only change the tree count. Dates can't be edited.
 - I chose the problem without speaking to forest managers. Next time I'd validate the problem with real users before building.
