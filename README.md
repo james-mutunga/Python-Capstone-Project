@@ -62,8 +62,6 @@ Each planting record links to its site through the site's MongoDB ID.
    streamlit run app.py
    ```
 
-**Upgrading from the old version?** Earlier versions stored sites as `forest_reserves`. Run `python migrate_rename.py` once to rename them to `planting_sites`. It's safe to run more than once.
-
 ## How it was built
 
 Miti Log started as my one-week Python project at Zindua School (September 2026), called *Kenya Forest Tracker*. My first idea was a "trees owed" calculator: when land is cleared, how many trees should be replanted?
