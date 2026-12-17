@@ -1,9 +1,8 @@
 # Kenya Forest Tracker
-# A simple app that helps forest reserves keep track of the trees they plant,
-# e.g. for community charity events.
+# A simple app for community groups, schools and volunteers to record the trees they plant.
 
-# FOREST RESERVE: ID, NAME, COUNTY, LOCATION
-# PLANTING RECORD: ID, FOREST RESERVE, DATE, NUMBER OF TREES PLANTED
+# PLANTING SITE: ID, NAME, COUNTY, LOCATION (e.g. a forest reserve, school compound or riverbank)
+# PLANTING RECORD: ID, SITE, DATE, NUMBER OF TREES PLANTED
 
 import os
 import streamlit as st
@@ -34,7 +33,7 @@ except Exception as e:
     st.stop()
 
 db = client["kenya_forest_tracker"]
-forest_reserves = db["forest_reserves"]
+planting_sites = db["planting_sites"]
 planting_records = db["planting_records"]
 
 
@@ -45,58 +44,88 @@ def finish(message):
 
 
 # Load the data once per page load
-reserves = list(forest_reserves.find())
+sites = list(planting_sites.find())
 records = list(planting_records.find())
-reserve_names_by_id = {reserve["_id"]: reserve["name"] for reserve in reserves}
+site_names_by_id = {site["_id"]: site["name"] for site in sites}
+
+# Sidebar: filter what the numbers and tables show
+st.sidebar.header("Filters")
+all_counties = sorted({r["county"] for r in sites})
+chosen_counties = st.sidebar.multiselect("County", all_counties, placeholder="All counties")
+
+if chosen_counties:
+    shown_sites = [r for r in sites if r["county"] in chosen_counties]
+    shown_ids = {r["_id"] for r in shown_sites}
+    shown_records = [r for r in records if r["site_id"] in shown_ids]
+else:
+    shown_sites = sites
+    shown_records = records
 
 
 def record_label(record):
     """A readable name for a planting record, e.g. 'Karura — 2026-09-20 — 50 trees'."""
-    reserve_name = reserve_names_by_id.get(record["forest_reserve_id"], "Unknown reserve")
-    return f"{reserve_name} — {record['date'].strftime('%Y-%m-%d')} — {record['trees_planted']} trees"
+    site_name = site_names_by_id.get(record["site_id"], "Unknown site")
+    return f"{site_name} — {record['date'].strftime('%Y-%m-%d')} — {record['trees_planted']} trees"
 
 
 # Header
 st.title("🌳 Kenya Forest Tracker")
-st.caption("Keep track of trees planted by forest reserves.")
+st.caption("Record tree-planting in Kenya: where, when, and how many trees.")
+st.markdown("For **community groups, schools and volunteers** who organise tree-planting and want a simple record of it.")
+
+with st.expander("ℹ️ How it works"):
+    st.markdown(
+        "1. **Register** a planting site (name, county, location), e.g. a forest reserve, school compound or riverbank\n"
+        "2. **Add** a planting record: pick the site, the date and the number of trees\n"
+        "3. **See** the totals at the top, and every record in the tables\n"
+        "4. **Fix or remove** records in the Manage tab"
+    )
 
 # Show the message saved by finish(), once
 if "flash" in st.session_state:
     st.success(st.session_state.pop("flash"))
 
-tab_reserves, tab_planting, tab_manage = st.tabs(
-    ["🏞️ Forest Reserves", "🌱 Planting Records", "⚙️ Manage"]
+# Number row: the big picture at a glance
+col1, col2, col3 = st.columns(3)
+col1.metric("Planting sites", len(shown_sites))
+col2.metric("Planting records", len(shown_records))
+col3.metric("Trees planted", f"{sum(r['trees_planted'] for r in shown_records):,}")
+
+tab_sites, tab_planting, tab_manage = st.tabs(
+    ["📍 Planting Sites", "🌱 Planting Records", "⚙️ Manage"]
 )
 
-# ---------- Tab 1: Forest reserves ----------
-with tab_reserves:
-    st.subheader("Register a forest reserve")
+# ---------- Tab 1: Planting sites ----------
+with tab_sites:
+    st.subheader("Register a planting site")
+    st.caption("Add each site once: a forest reserve, a school compound, a riverbank. You'll pick it from a list when recording plantings.")
 
-    with st.form("register_reserve", clear_on_submit=True, enter_to_submit=False):
+    with st.form("register_site", clear_on_submit=True, enter_to_submit=False):
         col1, col2, col3 = st.columns(3)
         name = col1.text_input("Name")
         county = col2.text_input("County")
         location = col3.text_input("Location")
-        submitted = st.form_submit_button("Register reserve")
+        submitted = st.form_submit_button("Register site")
 
     if submitted:
         if not name or not county or not location:
             st.error("Please fill in all fields.")
         else:
-            forest_reserves.insert_one(
+            planting_sites.insert_one(
                 {"name": name, "county": county, "location": location}
             )
             finish(f"{name} registered successfully!")
 
-    st.subheader("All forest reserves")
+    st.subheader("All planting sites")
+    st.caption("Every registered site. Use the County filter on the left to narrow it down.")
 
-    if not reserves:
-        st.info("No forest reserves registered yet.")
+    if not shown_sites:
+        st.info("No planting sites to show.")
     else:
         st.dataframe(
             [
                 {"Name": r["name"], "County": r["county"], "Location": r["location"]}
-                for r in reserves
+                for r in shown_sites
             ],
             hide_index=True,
         )
@@ -104,16 +133,17 @@ with tab_reserves:
 # ---------- Tab 2: Planting records ----------
 with tab_planting:
     st.subheader("Add a planting record")
+    st.caption("Log one planting event: which site, when, and how many trees.")
 
-    if not reserves:
-        st.info("Register a forest reserve first.")
+    if not sites:
+        st.info("Register a planting site first.")
     else:
         with st.form("add_record", clear_on_submit=True, enter_to_submit=False):
             col1, col2, col3 = st.columns(3)
-            reserve_index = col1.selectbox(
-                "Forest reserve",
-                range(len(reserves)),
-                format_func=lambda i: reserves[i]["name"],
+            site_index = col1.selectbox(
+                "Planting site",
+                range(len(sites)),
+                format_func=lambda i: sites[i]["name"],
             )
             planting_date = col2.date_input("Planting date")
             trees_planted = col3.number_input(
@@ -124,7 +154,7 @@ with tab_planting:
         if submitted:
             planting_records.insert_one(
                 {
-                    "forest_reserve_id": reserves[reserve_index]["_id"],
+                    "site_id": sites[site_index]["_id"],
                     "date": datetime.combine(planting_date, datetime.min.time()),
                     "trees_planted": trees_planted,
                 }
@@ -132,78 +162,80 @@ with tab_planting:
             finish("Planting record added successfully!")
 
     st.subheader("All planting records")
+    st.caption("Every planting event recorded so far, filtered by the County filter on the left.")
 
-    if not records:
-        st.info("No planting records yet.")
+    if not shown_records:
+        st.info("No planting records to show.")
     else:
         st.dataframe(
             [
                 {
-                    "Forest reserve": reserve_names_by_id.get(
-                        r["forest_reserve_id"], "Unknown reserve"
+                    "Site": site_names_by_id.get(
+                        r["site_id"], "Unknown site"
                     ),
                     "Date": r["date"].strftime("%Y-%m-%d"),
                     "Trees planted": r["trees_planted"],
                 }
-                for r in records
+                for r in shown_records
             ],
             hide_index=True,
         )
 
 # ---------- Tab 3: Manage (update and delete) ----------
 with tab_manage:
+    st.caption("Fix mistakes or remove entries. A site can only be deleted once its planting records are gone.")
 
-    # Update a forest reserve
-    with st.expander("✏️ Update a forest reserve"):
-        if not reserves:
-            st.info("No forest reserves to update.")
+    # Update a planting site
+    with st.expander("✏️ Update a planting site"):
+        if not sites:
+            st.info("No planting sites to update.")
         else:
             i = st.selectbox(
-                "Reserve",
-                range(len(reserves)),
-                format_func=lambda i: reserves[i]["name"],
-                key="update_reserve",
+                "Site",
+                range(len(sites)),
+                format_func=lambda i: sites[i]["name"],
+                key="update_site",
             )
-            reserve = reserves[i]
-            rid = str(reserve["_id"])
+            site = sites[i]
+            rid = str(site["_id"])
 
             col1, col2, col3 = st.columns(3)
-            new_name = col1.text_input("Name", value=reserve["name"], key=f"name_{rid}")
-            new_county = col2.text_input("County", value=reserve["county"], key=f"county_{rid}")
-            new_location = col3.text_input("Location", value=reserve["location"], key=f"location_{rid}")
+            new_name = col1.text_input("Name", value=site["name"], key=f"name_{rid}")
+            new_county = col2.text_input("County", value=site["county"], key=f"county_{rid}")
+            new_location = col3.text_input("Location", value=site["location"], key=f"location_{rid}")
 
-            if st.button("Update reserve"):
+            if st.button("Update site"):
                 if not new_name or not new_county or not new_location:
                     st.error("Please fill in all fields.")
                 else:
-                    forest_reserves.update_one(
-                        {"_id": reserve["_id"]},
+                    planting_sites.update_one(
+                        {"_id": site["_id"]},
                         {"$set": {"name": new_name, "county": new_county, "location": new_location}},
                     )
-                    finish("Forest reserve updated successfully!")
+                    finish("Planting site updated successfully!")
 
-    # Delete a forest reserve (blocked if it still has planting records)
-    with st.expander("🗑️ Delete a forest reserve"):
-        if not reserves:
-            st.info("No forest reserves to delete.")
+    # Delete a planting site (blocked if it still has planting records)
+    with st.expander("🗑️ Delete a planting site"):
+        if not sites:
+            st.info("No planting sites to delete.")
         else:
             i = st.selectbox(
-                "Reserve",
-                range(len(reserves)),
-                format_func=lambda i: reserves[i]["name"],
-                key="delete_reserve",
+                "Site",
+                range(len(sites)),
+                format_func=lambda i: sites[i]["name"],
+                key="delete_site",
             )
-            reserve = reserves[i]
-            linked = planting_records.count_documents({"forest_reserve_id": reserve["_id"]})
+            site = sites[i]
+            linked = planting_records.count_documents({"site_id": site["_id"]})
 
             if linked > 0:
                 st.warning(
-                    f"{reserve['name']} has {linked} planting record(s). "
+                    f"{site['name']} has {linked} planting record(s). "
                     "Delete those first."
                 )
-            elif st.button("Delete reserve"):
-                forest_reserves.delete_one({"_id": reserve["_id"]})
-                finish(f"{reserve['name']} deleted.")
+            elif st.button("Delete site"):
+                planting_sites.delete_one({"_id": site["_id"]})
+                finish(f"{site['name']} deleted.")
 
     # Update a planting record
     with st.expander("✏️ Update a planting record"):
