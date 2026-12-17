@@ -4,7 +4,7 @@ A simple app for **community groups, schools and volunteers** in Kenya to record
 
 *"Miti" is Swahili for "trees".*
 
-🔗 **Live app:** https://kenya-forest-tracker.streamlit.app/
+🔗 **Live app:** https://miti-log.streamlit.app/
 
 > The live app uses test data and anyone can edit it, so please use made-up names. If it shows a connection error, the free database may be asleep.
 
@@ -15,7 +15,7 @@ Tree-planting happens all the time: school clubs, churches, youth groups and vol
 ## Features
 
 - **Planting sites:** register any place trees are planted (a forest reserve, school compound, riverbank…) with name, county and location
-- **Planting records:** site, date, number of trees, and who organised it
+- **Planting records:** site, date, number of trees, who organised it, and (optionally) the tree species
 - **Edit ✏️ and delete 🗑️ on every row**, in pop-up windows (a site can't be deleted while it still has planting records)
 - **Totals at a glance:** planting sites, planting records, trees planted
 - **Filters:** by planting site, organiser and date range, with a one-click **Clear filters**
@@ -36,7 +36,7 @@ Tree-planting happens all the time: school clubs, churches, youth groups and vol
 | Collection | Fields |
 |---|---|
 | `planting_sites` | name, county, location |
-| `planting_records` | site_id, date, trees_planted, organiser |
+| `planting_records` | site_id, date, trees_planted, organiser, species |
 
 Each planting record links to its site through the site's MongoDB ID.
 
@@ -44,8 +44,8 @@ Each planting record links to its site through the site's MongoDB ID.
 
 1. Clone the repo
    ```bash
-   git clone https://github.com/james-mutunga/Python-Capstone-Project.git
-   cd Python-Capstone-Project
+   git clone https://github.com/james-mutunga/miti-log.git
+   cd miti-log
    ```
 2. Create a virtual environment and install dependencies
    ```bash
@@ -64,13 +64,17 @@ Each planting record links to its site through the site's MongoDB ID.
 
 ## How it was built
 
-Miti Log started as my one-week Python project at Zindua School (September 2026), called *Kenya Forest Tracker*. My first idea was a "trees owed" calculator: when land is cleared, how many trees should be replanted?
+Miti Log started as my one-week Python project at Zindua School (September 2026), called *Kenya Forest Tracker*: one long page for recording "forest reserves" and planting records.
 
-In December 2026 I rebuilt it with what I'd learned since: planting sites instead of only forest reserves, organisers, filters, edit and delete on every row, CSV downloads, a faster database connection and a clearer layout. The original version is kept under the Git tag `original-v1`.
+In December 2026 I rebuilt it with what I'd learned since: planting sites instead of only forest reserves, organisers, filters, edit and delete on every row, CSV downloads, a faster database connection and a clearer layout. The original one-week version is kept under the Git tag `original-v1`.
 
-## Limitations and what I learned
+## Limitations
 
 - The app records **trees planted, not trees that survive**. Planting a tree is not the same as growing one.
 - Kenya already records planting nationally through the **JazaMiti** app. Miti Log is deliberately smaller: a simple record for one group.
-- There's **no login**, so anyone using the live app can see and edit all the data.
-- I first chose the problem without speaking to the people who'd use it. Next time I'd talk to real users before building.
+
+## What's next
+
+- **Survival checks:** return to a site later and record how many trees are still alive.
+- **Optional sign-in,** so each group sees only its own sites and records. Streamlit supports this; it's left out for now so anyone can try the live app.
+- **Talk to planting groups** (schools, churches, volunteers) to check what they actually need.

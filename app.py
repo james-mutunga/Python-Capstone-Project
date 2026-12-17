@@ -2,7 +2,7 @@
 # A simple app for community groups, schools and volunteers to record the trees they plant.
 
 # PLANTING SITE: ID, NAME, COUNTY, LOCATION (e.g. a forest reserve, school compound or riverbank)
-# PLANTING RECORD: ID, SITE, DATE, NUMBER OF TREES PLANTED, ORGANISED BY
+# PLANTING RECORD: ID, SITE, DATE, NUMBER OF TREES PLANTED, ORGANISED BY, TREE SPECIES (optional)
 
 import csv
 import io
@@ -230,6 +230,7 @@ def edit_record_dialog(record):
         )
         new_trees = st.number_input("Trees planted *", min_value=1, value=record["trees_planted"], step=1)
         new_organiser = st.text_input("Organised by *", value=record.get("organiser", ""))
+        new_species = st.text_input("Tree species (optional)", value=record.get("species", ""))
         st.caption("All fields marked * are required.")
         saved = st.form_submit_button("Save changes", type="primary")
 
@@ -245,6 +246,7 @@ def edit_record_dialog(record):
                         "date": datetime.combine(new_date, datetime.min.time()),
                         "trees_planted": new_trees,
                         "organiser": new_organiser.strip(),
+                        "species": new_species.strip(),
                     }
                 },
             )
@@ -370,6 +372,9 @@ if section == "🌱 Planting Records":
             trees_planted = col3.number_input(
                 "Trees planted *", min_value=1, step=1
             )
+            species = st.text_input(
+                "Tree species (optional)", placeholder="e.g. Mukinduri, Grevillea, Mango"
+            )
             st.caption(
                 "All fields marked * are required. "
                 "Tip: you can type the planting date (e.g. 2025-03-15) instead of using the calendar."
@@ -386,6 +391,7 @@ if section == "🌱 Planting Records":
                         "date": datetime.combine(planting_date, datetime.min.time()),
                         "trees_planted": trees_planted,
                         "organiser": organiser.strip(),
+                        "species": species.strip(),
                     }
                 )
                 reset_form("add_record")
@@ -400,9 +406,9 @@ if section == "🌱 Planting Records":
         st.info("No planting records to show.")
     else:
         # One row per record, with edit and delete buttons at the end
-        widths = [3, 2, 2, 3, 1, 1]
+        widths = [3, 2, 1.5, 3, 2.5, 1, 1]
         header = st.columns(widths)
-        for col, label in zip(header, ["**Site**", "**Date**", "**Trees**", "**Organised by**", "", ""]):
+        for col, label in zip(header, ["**Site**", "**Date**", "**Trees**", "**Organised by**", "**Species**", "", ""]):
             col.markdown(label)
 
         for r in shown_records:
@@ -411,9 +417,10 @@ if section == "🌱 Planting Records":
             row[1].write(r["date"].strftime("%Y-%m-%d"))
             row[2].write(f"{r['trees_planted']:,}")
             row[3].write(r.get("organiser", "Not recorded"))
-            if row[4].button("✏️", key=f"edit_record_btn_{r['_id']}", help="Edit this record"):
+            row[4].write(r.get("species") or "Not recorded")
+            if row[5].button("✏️", key=f"edit_record_btn_{r['_id']}", help="Edit this record"):
                 edit_record_dialog(r)
-            if row[5].button("🗑️", key=f"delete_record_btn_{r['_id']}", help="Delete this record"):
+            if row[6].button("🗑️", key=f"delete_record_btn_{r['_id']}", help="Delete this record"):
                 delete_record_dialog(r)
 
         # Download exactly what's shown (filters included) as a CSV file
@@ -423,6 +430,7 @@ if section == "🌱 Planting Records":
                 "Date": r["date"].strftime("%Y-%m-%d"),
                 "Trees planted": r["trees_planted"],
                 "Organised by": r.get("organiser", "Not recorded"),
+                "Tree species": r.get("species") or "Not recorded",
             }
             for r in shown_records
         ]
@@ -466,7 +474,7 @@ if section == "ℹ️ About":
     st.header("How it works")
     st.markdown(
         "1. **Register** a planting site (name, county, location), e.g. a forest reserve, school compound or riverbank\n"
-        "2. **Add** a planting record: the site, the date, the number of trees and who organised it\n"
+        "2. **Add** a planting record: the site, the date, the number of trees, who organised it and (optionally) the tree species\n"
         "3. **See** the totals at the top, and every record in the lists\n"
         "4. **Fix or remove** anything with ✏️ (edit) and 🗑️ (delete) on each row"
     )
@@ -487,16 +495,15 @@ if section == "ℹ️ About":
             "| Collection | Fields |\n"
             "|---|---|\n"
             "| `planting_sites` | name, county, location |\n"
-            "| `planting_records` | site_id, date, trees_planted, organiser |\n\n"
+            "| `planting_records` | site_id, date, trees_planted, organiser, species |\n\n"
             "Each planting record links to its site through the site's ID."
         )
-    st.markdown("📂 Code on GitHub: [james-mutunga/Python-Capstone-Project](https://github.com/james-mutunga/Python-Capstone-Project)")
+    st.markdown("📂 Code on GitHub: [james-mutunga/miti-log](https://github.com/james-mutunga/miti-log)")
 
     st.header("The story")
     st.write(
         "This app started as my one-week Python project at Zindua School in September 2026. "
-        "My first idea was a \"trees owed\" calculator: when land is cleared, how many trees should be "
-        "replanted? I care about trees being cut down and never replaced, and this app is a small step "
+        "I care about trees being cut down and never replaced, and this app is a small step "
         "toward keeping track of the ones that do get planted."
     )
     st.write(
