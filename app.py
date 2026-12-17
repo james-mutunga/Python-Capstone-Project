@@ -1,4 +1,4 @@
-# Kenya Forest Tracker
+# Miti Log (formerly Kenya Forest Tracker)
 # A simple app for community groups, schools and volunteers to record the trees they plant.
 
 # PLANTING SITE: ID, NAME, COUNTY, LOCATION (e.g. a forest reserve, school compound or riverbank)
@@ -13,7 +13,7 @@ from dotenv import load_dotenv
 from datetime import datetime
 
 # Page settings (must be the first Streamlit command)
-st.set_page_config(page_title="Kenya Forest Tracker", page_icon="🌳")
+st.set_page_config(page_title="Miti Log", page_icon="🌳")
 
 # Make the success pop-ups (toasts) a lighter green
 st.markdown(
@@ -264,17 +264,9 @@ def delete_record_dialog(record):
 
 
 # Header
-st.title("🌳 Kenya Forest Tracker")
+st.title("🌳 Miti Log")
 st.caption("Record tree-planting in Kenya: where, when, and how many trees.")
 st.markdown("For **community groups, schools and volunteers** who organise tree-planting and want a simple record of it.")
-
-with st.expander("ℹ️ How it works"):
-    st.markdown(
-        "1. **Register** a planting site (name, county, location), e.g. a forest reserve, school compound or riverbank\n"
-        "2. **Add** a planting record: the site, the date, the number of trees and who organised it\n"
-        "3. **See** the totals at the top, and every record in the tables\n"
-        "4. **Fix or remove** anything with ✏️ (edit) and 🗑️ (delete) on each row"
-    )
 
 # Show the message saved by finish(), once
 show_flash("top")
@@ -286,7 +278,7 @@ col2.metric("Planting records", len(shown_records))
 col3.metric("Trees planted", f"{sum(r['trees_planted'] for r in shown_records):,}")
 
 # Section switcher: the app remembers which section you're on, so a reload can't jump you back
-SECTIONS = ["📍 Planting Sites", "🌱 Planting Records"]
+SECTIONS = ["📍 Planting Sites", "🌱 Planting Records", "ℹ️ About"]
 section = st.segmented_control("Section", SECTIONS, default=SECTIONS[0], key="section", label_visibility="collapsed")
 if section is None:  # clicking the selected button again un-selects it; fall back to the first section
     section = SECTIONS[0]
@@ -442,3 +434,72 @@ if section == "🌱 Planting Records":
             on_click="ignore",
             key="download_records",
         )
+
+
+# ---------- About: what the app is, who it's for, and how it was built ----------
+if section == "ℹ️ About":
+    st.header("The problem")
+    st.write(
+        "Tree-planting happens all the time: school clubs, churches, youth groups and volunteers "
+        "plant trees across Kenya. But the record of **where**, **when** and **how many** often ends up "
+        "in a notebook, a WhatsApp chat, or nowhere at all. Without a record, it's hard for a group to "
+        "show what it has done or plan what comes next."
+    )
+
+    col1, col2 = st.columns(2)
+    with col1:
+        st.subheader("Who it's for")
+        st.markdown(
+            "- **Community groups** running planting days\n"
+            "- **Schools and church clubs** planting on their grounds\n"
+            "- **Volunteers** who want a simple, shared record"
+        )
+    with col2:
+        st.subheader("Objectives")
+        st.markdown(
+            "1. Keep **one simple record** of every planting\n"
+            "2. See **totals at a glance**: sites, plantings, trees\n"
+            "3. **Filter** by organiser, site or date\n"
+            "4. **Download** the data as CSV for reports"
+        )
+
+    st.header("How it works")
+    st.markdown(
+        "1. **Register** a planting site (name, county, location), e.g. a forest reserve, school compound or riverbank\n"
+        "2. **Add** a planting record: the site, the date, the number of trees and who organised it\n"
+        "3. **See** the totals at the top, and every record in the lists\n"
+        "4. **Fix or remove** anything with ✏️ (edit) and 🗑️ (delete) on each row"
+    )
+
+    st.header("Behind the app")
+    col1, col2 = st.columns(2)
+    with col1:
+        st.subheader("Tools")
+        st.markdown(
+            "- **Python**: the app's logic\n"
+            "- **Streamlit**: the screens, deployed on Streamlit Community Cloud\n"
+            "- **MongoDB Atlas + PyMongo**: the database\n"
+            "- **python-dotenv / Streamlit secrets**: keeps the database password out of the code"
+        )
+    with col2:
+        st.subheader("Data model")
+        st.markdown(
+            "| Collection | Fields |\n"
+            "|---|---|\n"
+            "| `planting_sites` | name, county, location |\n"
+            "| `planting_records` | site_id, date, trees_planted, organiser |\n\n"
+            "Each planting record links to its site through the site's ID."
+        )
+    st.markdown("📂 Code on GitHub: [james-mutunga/Python-Capstone-Project](https://github.com/james-mutunga/Python-Capstone-Project)")
+
+    st.header("The story")
+    st.write(
+        "This app started as my one-week Python project at Zindua School in September 2026. "
+        "My first idea was a \"trees owed\" calculator: when land is cleared, how many trees should be "
+        "replanted? I care about trees being cut down and never replaced, and this app is a small step "
+        "toward keeping track of the ones that do get planted."
+    )
+    st.write(
+        "In December 2026 I rebuilt it as Miti Log (\"miti\" is Swahili for trees) with what I'd learned since: planting sites instead of only forest "
+        "reserves, organisers, filters, edit and delete on every row, CSV downloads, and a faster database connection."
+    )
