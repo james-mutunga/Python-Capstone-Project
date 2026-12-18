@@ -35,13 +35,17 @@ Tree-planting happens all the time: school clubs, churches, youth groups and vol
 
 ## Screenshots
 
-**Planting sites:** register a site, then edit or delete it from the table.
+**Planting sites:** totals at the top, then register a site and manage it from the table.
 
-![Planting sites page](screenshots/sites.png)
+![Register a planting site](screenshots/sites-form.png)
 
-**Planting records:** add a planting event, then edit or delete it from the table.
+![All planting sites](screenshots/sites-table.png)
 
-![Planting records page](screenshots/records.png)
+**Planting records:** add a planting event, then edit, delete or download the records.
+
+![Add a planting record](screenshots/records-form.png)
+
+![All planting records](screenshots/records-table.png)
 
 ## Tech stack
 
