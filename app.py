@@ -13,6 +13,7 @@
 import csv
 import io
 import os
+import time
 import streamlit as st
 from pymongo.errors import PyMongoError
 from dotenv import load_dotenv
@@ -43,6 +44,20 @@ st.markdown(
         border: none;
         border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
+    /* The undo bar: fixed at the bottom of the screen, styled like the toasts */
+    .st-key-undo_bar {
+        position: fixed;
+        bottom: 1.5rem;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(520px, 90vw);
+        z-index: 1000;
+        background-color: #14261A;
+        border: 1px solid #2E7D32;
+        border-left: 4px solid #66BB6A;
+        border-radius: 0.5rem;
+        padding: 0.5rem 1rem;
+    }
     </style>
     """,
     unsafe_allow_html=True,
@@ -69,6 +84,37 @@ try:
 except PyMongoError as e:  # covers a bad address, wrong password or an unreachable database
     st.error(f"MongoDB connection failed: {e}")
     st.stop()
+
+
+UNDO_SECONDS = 10  # how long the undo bar stays on screen after a delete
+
+
+def remember_for_undo(kind, document, label):
+    """Keep a copy of something just deleted, so the undo bar can put it back."""
+    st.session_state["undo"] = {"kind": kind, "document": document, "label": label, "at": time.time()}
+    st.rerun()
+
+
+@st.fragment(run_every=1)  # this small part of the page refreshes itself every second
+def undo_bar():
+    """After a delete, show 'X deleted. [Undo]' at the bottom of the screen for UNDO_SECONDS."""
+    undo = st.session_state.get("undo")
+    if not undo:
+        return
+    seconds_left = UNDO_SECONDS - (time.time() - undo["at"])
+    if seconds_left <= 0:
+        del st.session_state["undo"]  # time's up: the delete is final
+        return
+    with st.container(key="undo_bar"):
+        col1, col2 = st.columns([4, 1], vertical_alignment="center")
+        col1.write(f"{undo['label']} deleted. ({int(seconds_left) + 1}s)")
+        if col2.button("Undo", key="undo_button"):
+            if undo["kind"] == "site":
+                database.restore_site(db, undo["document"])
+            else:
+                database.restore_record(db, undo["document"])
+            del st.session_state["undo"]
+            finish(f"{undo['label']} restored.")
 
 
 def finish(message, where="top"):
@@ -207,11 +253,11 @@ def delete_site_dialog(site):
         )
         return
 
-    st.write(f"Delete **{site['name']}**? This can't be undone.")
+    st.write(f"Delete **{site['name']}**? You'll have {UNDO_SECONDS} seconds to undo.")
     col1, col2 = st.columns(2)
     if col1.button("Yes, delete", type="primary"):
         database.delete_site(db, site["_id"])
-        finish(f"{site['name']} deleted.")
+        remember_for_undo("site", site, site["name"])
     if col2.button("Cancel"):
         st.rerun()
 
@@ -256,11 +302,11 @@ def edit_record_dialog(record):
 @st.dialog("Delete planting record")
 def delete_record_dialog(record):
     """A pop-up that confirms before deleting one planting record."""
-    st.write(f"Delete this record? This can't be undone.\n\n**{record_label(record)}**")
+    st.write(f"Delete this record? You'll have {UNDO_SECONDS} seconds to undo.\n\n**{record_label(record)}**")
     col1, col2 = st.columns(2)
     if col1.button("Yes, delete", type="primary"):
         database.delete_record(db, record["_id"])
-        finish("Planting record deleted.")
+        remember_for_undo("record", record, "Planting record")
     if col2.button("Cancel"):
         st.rerun()
 
@@ -497,3 +543,6 @@ if section == "ℹ️ About":
             "Each planting record links to its site through the site's ID."
         )
     st.markdown("📂 Code on GitHub: [james-mutunga/miti-log](https://github.com/james-mutunga/miti-log)")
+
+# The undo bar (only shows for a few seconds after a delete)
+undo_bar()

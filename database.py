@@ -37,6 +37,11 @@ def count_records_for_site(db, site_id):
     return db["planting_records"].count_documents({"site_id": site_id})
 
 
+def restore_site(db, document):
+    """Put a deleted site back exactly as it was, with the same ID (used by Undo)."""
+    db["planting_sites"].insert_one(document)
+
+
 def delete_site(db, site_id):
     """Remove one site. The app only calls this when the site has no planting records."""
     db["planting_sites"].delete_one({"_id": site_id})
@@ -62,3 +67,8 @@ def update_record(db, record_id, document):
 def delete_record(db, record_id):
     """Remove one planting record."""
     db["planting_records"].delete_one({"_id": record_id})
+
+
+def restore_record(db, document):
+    """Put a deleted record back exactly as it was, with the same ID (used by Undo)."""
+    db["planting_records"].insert_one(document)
