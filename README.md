@@ -33,6 +33,16 @@ Tree-planting happens all the time: school clubs, churches, youth groups and vol
 - **Edit and delete buttons on every row**, in pop-up windows
 - **About page** with the problem, who it's for, how it works and how it was built
 
+## Screenshots
+
+**Planting sites:** register a site, then edit or delete it from the table.
+
+![Planting sites page](screenshots/sites.png)
+
+**Planting records:** add a planting event, then edit or delete it from the table.
+
+![Planting records page](screenshots/records.png)
+
 ## Tech stack
 
 - **Python**: application logic
