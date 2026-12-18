@@ -529,6 +529,15 @@ def main():
             "4. **Fix or remove** anything with :material/edit: (edit) and :material/delete: (delete) on each row"
         )
 
+        st.header("What you can do with your records")
+        st.markdown(
+            "- **After a planting day:** log it the same day, so nothing depends on memory or a notebook.\n"
+            "- **Before the next event:** check a site's history (when it was last planted, how many trees, "
+            "which species) to choose where to plant next and what to plant.\n"
+            "- **At the end of a term or year:** filter by your group and the dates, see your total trees, "
+            "and download the CSV for a report to your school, church or sponsor."
+        )
+
         st.header("Behind the app")
         col1, col2 = st.columns(2)
         with col1:
@@ -548,6 +557,14 @@ def main():
                 "| `planting_records` | site_id, date, trees_planted, organiser, species |\n\n"
                 "Each planting record links to its site through the site's ID."
             )
+        st.header("Limitations")
+        st.markdown(
+            "- It records trees **planted**, not trees that **survive**.\n"
+            "- It's a demo: there's no sign-in, so anyone can see and edit the data."
+        )
+
+        st.header("Who made it")
+        st.write("Built by **James Mutunga** as a Zindua School project (September 2026), rebuilt in December 2026.")
         st.markdown("📂 Code on GitHub: [james-mutunga/miti-log](https://github.com/james-mutunga/miti-log)")
 
     # The undo bar (only shows for a few seconds after a delete)
