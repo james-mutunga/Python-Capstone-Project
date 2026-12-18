@@ -10,9 +10,9 @@ import os
 import streamlit as st
 from pymongo.errors import PyMongoError
 from dotenv import load_dotenv
-from datetime import datetime
 
 import database
+from planting_record import PlantingRecord
 
 # Page settings (must be the first Streamlit command)
 st.set_page_config(page_title="Miti Log", page_icon="🌳")
@@ -236,20 +236,14 @@ def edit_record_dialog(record):
         saved = st.form_submit_button("Save changes", type="primary")
 
     if saved:
-        if not new_organiser.strip():
-            st.error("Please fill in all required fields (marked *).")
+        updated = PlantingRecord(
+            sites[new_site_index]["_id"], new_date, int(new_trees), new_organiser, new_species
+        )
+        error = updated.is_valid()  # check the record before saving it
+        if error:
+            st.error(error)
         else:
-            database.update_record(
-                db,
-                record["_id"],
-                {
-                    "site_id": sites[new_site_index]["_id"],
-                    "date": datetime.combine(new_date, datetime.min.time()),
-                    "trees_planted": new_trees,
-                    "organiser": new_organiser.strip(),
-                    "species": new_species.strip(),
-                },
-            )
+            database.update_record(db, record["_id"], updated.to_document())
             finish("Planting record updated successfully!")
 
 
@@ -382,19 +376,14 @@ if section == "🌱 Planting Records":
             submitted = st.form_submit_button("Add record")
 
         if submitted:
-            if not organiser.strip():
-                st.error("Please fill in all required fields (marked *).")
+            new_record = PlantingRecord(
+                sites[site_index]["_id"], planting_date, int(trees_planted), organiser, species
+            )
+            error = new_record.is_valid()  # check the record before saving it
+            if error:
+                st.error(error)
             else:
-                database.add_record(
-                    db,
-                    {
-                        "site_id": sites[site_index]["_id"],
-                        "date": datetime.combine(planting_date, datetime.min.time()),
-                        "trees_planted": trees_planted,
-                        "organiser": organiser.strip(),
-                        "species": species.strip(),
-                    }
-                )
+                database.add_record(db, new_record.to_document())
                 reset_form("add_record")
                 finish("Planting record added successfully!", where="add_record")
 
