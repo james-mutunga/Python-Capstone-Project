@@ -20,10 +20,12 @@ def get_sites(db):
 
 
 def add_site(db, name, county, location):
+    """Save a new planting site."""
     db["planting_sites"].insert_one({"name": name, "county": county, "location": location})
 
 
 def update_site(db, site_id, name, county, location):
+    """Change the name, county and location of one site."""
     db["planting_sites"].update_one(
         {"_id": site_id},
         {"$set": {"name": name, "county": county, "location": location}},
@@ -36,6 +38,7 @@ def count_records_for_site(db, site_id):
 
 
 def delete_site(db, site_id):
+    """Remove one site. The app only calls this when the site has no planting records."""
     db["planting_sites"].delete_one({"_id": site_id})
 
 
@@ -47,12 +50,15 @@ def get_records(db):
 
 
 def add_record(db, document):
+    """Save a new planting record (a dictionary from PlantingRecord.to_document())."""
     db["planting_records"].insert_one(document)
 
 
 def update_record(db, record_id, document):
+    """Replace the details of one planting record with a checked, updated version."""
     db["planting_records"].update_one({"_id": record_id}, {"$set": document})
 
 
 def delete_record(db, record_id):
+    """Remove one planting record."""
     db["planting_records"].delete_one({"_id": record_id})

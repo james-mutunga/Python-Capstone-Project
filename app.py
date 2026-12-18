@@ -1,6 +1,12 @@
 # Miti Log (formerly Kenya Forest Tracker)
 # A simple app for community groups, schools and volunteers to record the trees they plant.
-
+#
+# This file is the screens: everything you see and click (Streamlit).
+# The other files each do one job:
+#   database.py            all the MongoDB code (connect, read, add, update, delete)
+#   planting_record.py     the PlantingRecord class, which checks a record before it's saved
+#   test_planting_record.py  tests for that class (run: python -m unittest)
+#
 # PLANTING SITE: ID, NAME, COUNTY, LOCATION (e.g. a forest reserve, school compound or riverbank)
 # PLANTING RECORD: ID, SITE, DATE, NUMBER OF TREES PLANTED, ORGANISED BY, TREE SPECIES (optional)
 
@@ -279,7 +285,7 @@ section = st.segmented_control("Section", SECTIONS, default=SECTIONS[0], key="se
 if section is None:  # clicking the selected button again un-selects it; fall back to the first section
     section = SECTIONS[0]
 
-# ---------- Tab 1: Planting sites ----------
+# ---------- Section 1: Planting sites ----------
 if section == "📍 Planting Sites":
     st.subheader("Register a planting site")
     st.caption("Add each site once: a forest reserve, a school compound, a riverbank. You'll pick it from a list when recording plantings.")
@@ -340,7 +346,7 @@ if section == "📍 Planting Sites":
             key="download_sites",
         )
 
-# ---------- Tab 2: Planting records ----------
+# ---------- Section 2: Planting records ----------
 if section == "🌱 Planting Records":
     st.subheader("Add a planting record")
     st.caption("Log one planting event: which site, when, how many trees, and who organised it.")
@@ -436,7 +442,7 @@ if section == "🌱 Planting Records":
         )
 
 
-# ---------- About: what the app is, who it's for, and how it was built ----------
+# ---------- Section 3: About: what the app is, who it's for, and how it was built ----------
 if section == "ℹ️ About":
     st.header("The problem")
     st.write(
