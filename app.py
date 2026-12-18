@@ -320,6 +320,7 @@ def main():
     st.title("🌳 Miti Log")
     st.caption("Record tree-planting in Kenya: where, when, and how many trees.")
     st.markdown("For **community groups, schools and volunteers** who organise tree-planting and want a simple record of it.")
+    st.info("Demo app: all sites, records and names here are made up, and anyone can edit them.", icon=":material/info:")
 
     # Show the message saved by finish(), once
     show_flash("top")

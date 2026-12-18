@@ -35,6 +35,8 @@ Tree-planting happens all the time: school clubs, churches, youth groups and vol
 
 ## Screenshots
 
+*All names and numbers in the screenshots are made-up demo data.*
+
 **Planting sites:** filters on the left, totals at the top, then register a site and manage it from the table.
 
 ![Register a planting site](screenshots/sites-form.png)
