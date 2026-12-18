@@ -8,9 +8,11 @@ import csv
 import io
 import os
 import streamlit as st
-from pymongo import MongoClient
+from pymongo.errors import PyMongoError
 from dotenv import load_dotenv
 from datetime import datetime
+
+import database
 
 # Page settings (must be the first Streamlit command)
 st.set_page_config(page_title="Miti Log", page_icon="🌳")
@@ -52,21 +54,15 @@ if not mongo_uri:
 
 # Connect to MongoDB once, and reuse the same connection on every click
 @st.cache_resource
-def get_client(uri):
-    client = MongoClient(uri, serverSelectionTimeoutMS=5000)
-    client.admin.command("ping")  # fail early if the database can't be reached
-    return client
+def get_db(uri):
+    return database.connect(uri)
 
 
 try:
-    client = get_client(mongo_uri)
-except Exception as e:
+    db = get_db(mongo_uri)
+except PyMongoError as e:  # covers a bad address, wrong password or an unreachable database
     st.error(f"MongoDB connection failed: {e}")
     st.stop()
-
-db = client["kenya_forest_tracker"]
-planting_sites = db["planting_sites"]
-planting_records = db["planting_records"]
 
 
 def finish(message, where="top"):
@@ -104,8 +100,8 @@ def show_flash(where):
 
 
 # Load the data once per page load
-sites = list(planting_sites.find())
-records = list(planting_records.find())
+sites = database.get_sites(db)
+records = database.get_records(db)
 site_names_by_id = {site["_id"]: site["name"] for site in sites}
 
 # Sidebar: filter what the numbers and tables show
@@ -190,17 +186,14 @@ def edit_site_dialog(site):
         if not new_name.strip() or not new_county.strip() or not new_location.strip():
             st.error("Please fill in all required fields (marked *).")
         else:
-            planting_sites.update_one(
-                {"_id": site["_id"]},
-                {"$set": {"name": new_name.strip(), "county": new_county.strip(), "location": new_location.strip()}},
-            )
+            database.update_site(db, site["_id"], new_name.strip(), new_county.strip(), new_location.strip())
             finish(f"{new_name.strip()} updated successfully!")
 
 
 @st.dialog("Delete planting site")
 def delete_site_dialog(site):
     """A pop-up that confirms before deleting one site (blocked if it still has planting records)."""
-    linked = planting_records.count_documents({"site_id": site["_id"]})
+    linked = database.count_records_for_site(db, site["_id"])
     if linked > 0:
         st.warning(
             f"**{site['name']}** has {linked} planting record(s). "
@@ -211,7 +204,7 @@ def delete_site_dialog(site):
     st.write(f"Delete **{site['name']}**? This can't be undone.")
     col1, col2 = st.columns(2)
     if col1.button("Yes, delete", type="primary"):
-        planting_sites.delete_one({"_id": site["_id"]})
+        database.delete_site(db, site["_id"])
         finish(f"{site['name']} deleted.")
     if col2.button("Cancel"):
         st.rerun()
@@ -246,16 +239,15 @@ def edit_record_dialog(record):
         if not new_organiser.strip():
             st.error("Please fill in all required fields (marked *).")
         else:
-            planting_records.update_one(
-                {"_id": record["_id"]},
+            database.update_record(
+                db,
+                record["_id"],
                 {
-                    "$set": {
-                        "site_id": sites[new_site_index]["_id"],
-                        "date": datetime.combine(new_date, datetime.min.time()),
-                        "trees_planted": new_trees,
-                        "organiser": new_organiser.strip(),
-                        "species": new_species.strip(),
-                    }
+                    "site_id": sites[new_site_index]["_id"],
+                    "date": datetime.combine(new_date, datetime.min.time()),
+                    "trees_planted": new_trees,
+                    "organiser": new_organiser.strip(),
+                    "species": new_species.strip(),
                 },
             )
             finish("Planting record updated successfully!")
@@ -267,7 +259,7 @@ def delete_record_dialog(record):
     st.write(f"Delete this record? This can't be undone.\n\n**{record_label(record)}**")
     col1, col2 = st.columns(2)
     if col1.button("Yes, delete", type="primary"):
-        planting_records.delete_one({"_id": record["_id"]})
+        database.delete_record(db, record["_id"])
         finish("Planting record deleted.")
     if col2.button("Cancel"):
         st.rerun()
@@ -310,9 +302,7 @@ if section == "📍 Planting Sites":
         if not name or not county or not location:
             st.error("Please fill in all required fields (marked *).")
         else:
-            planting_sites.insert_one(
-                {"name": name, "county": county, "location": location}
-            )
+            database.add_site(db, name, county, location)
             reset_form("register_site")
             finish(f"{name} registered successfully!", where="register")
 
@@ -395,7 +385,8 @@ if section == "🌱 Planting Records":
             if not organiser.strip():
                 st.error("Please fill in all required fields (marked *).")
             else:
-                planting_records.insert_one(
+                database.add_record(
+                    db,
                     {
                         "site_id": sites[site_index]["_id"],
                         "date": datetime.combine(planting_date, datetime.min.time()),
