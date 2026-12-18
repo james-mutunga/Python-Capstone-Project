@@ -488,7 +488,7 @@ if section == "ℹ️ About":
         "1. **Register** a planting site (name, county, location), e.g. a forest reserve, school compound or riverbank\n"
         "2. **Add** a planting record: the site, the date, the number of trees, who organised it and (optionally) the tree species\n"
         "3. **See** the totals at the top, and every record in the lists\n"
-        "4. **Fix or remove** anything with ✏️ (edit) and 🗑️ (delete) on each row"
+        "4. **Fix or remove** anything with :material/edit: (edit) and :material/delete: (delete) on each row"
     )
 
     st.header("Behind the app")

@@ -16,7 +16,7 @@ Tree-planting happens all the time: school clubs, churches, youth groups and vol
 
 - **Planting sites:** register any place trees are planted (a forest reserve, school compound, riverbank…) with name, county and location
 - **Planting records:** site, date, number of trees, who organised it, and (optionally) the tree species
-- **Edit ✏️ and delete 🗑️ on every row**, in pop-up windows (a site can't be deleted while it still has planting records)
+- **Edit and delete buttons on every row**, in pop-up windows (a site can't be deleted while it still has planting records)
 - **Totals at a glance:** planting sites, planting records, trees planted
 - **Filters:** by planting site, organiser and date range, with a one-click **Clear filters**
 - **CSV download** of exactly what's shown, filters included
@@ -75,6 +75,10 @@ In December 2026 I rebuilt it with what I'd learned since: planting sites instea
 
 ## What's next
 
-- **Survival checks:** return to a site later and record how many trees are still alive.
-- **Optional sign-in,** so each group sees only its own sites and records. Streamlit supports this; it's left out for now so anyone can try the live app.
-- **Talk to planting groups** (schools, churches, volunteers) to check what they actually need.
+Miti Log works as a shared record, but it doesn't yet give anything back to the people using it. Research in December 2026 pointed to a more useful direction:
+
+- **Survival, not just planting:** the real gap in Kenya's tree-growing push is knowing which trees survive.
+- **Schools log the care, sponsors see the results:** companies and agencies that fund planting (often for about three years of aftercare) need proof their trees survived; schools and groups do the watering and check-ins.
+- **Optional sign-in,** so each group or sponsor sees only its own sites and records.
+
+The findings, open questions and sources are in [NEXT_STEPS.md](NEXT_STEPS.md).
