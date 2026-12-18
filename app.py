@@ -15,17 +15,25 @@ from datetime import datetime
 # Page settings (must be the first Streamlit command)
 st.set_page_config(page_title="Miti Log", page_icon="🌳")
 
-# Make the success pop-ups (toasts) a lighter green
+# Page styling:
+# - success pop-ups (toasts): dark green box, light text, bright green edge on the left
+# - table rows: a thin line between rows
 st.markdown(
     """
     <style>
     [data-testid="stToast"] {
-        background-color: #2E7D32 !important;
-        color: #000000 !important;
+        background-color: #14261A !important;
+        border: 1px solid #2E7D32 !important;
+        border-left: 4px solid #66BB6A !important;
     }
     [data-testid="stToast"] * {
-        color: #000000 !important;
-        font-weight: 700 !important;
+        color: #E8F5E9 !important;
+        font-weight: 400 !important;
+    }
+    hr.row-line {
+        margin: 0;
+        border: none;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
     </style>
     """,
@@ -91,7 +99,7 @@ def show_flash(where):
     flash = st.session_state.get("flash")
     if flash and flash["where"] == where:
         # A pop-up in the corner that disappears by itself after 5 seconds
-        st.toast(flash["text"], icon="✅", duration=5)
+        st.toast(flash["text"], icon=":material/check_circle:", duration=5)
         del st.session_state["flash"]
 
 
@@ -311,7 +319,7 @@ if section == "📍 Planting Sites":
     show_flash("register")
 
     st.subheader("All planting sites")
-    st.caption("Every registered site. Use ✏️ to edit a site or 🗑️ to delete it. Use the filters on the left to narrow the list down.")
+    st.caption("Every registered site. Use :material/edit: to edit a site or :material/delete: to delete it. Use the filters on the left to narrow the list down.")
 
     if filters_on:
         st.caption("🔎 Filters are on: showing only sites with matching planting records. New sites appear once filters are cleared.")
@@ -321,18 +329,20 @@ if section == "📍 Planting Sites":
     else:
         # One row per site, with edit and delete buttons at the end
         widths = [3, 2, 3, 1, 1]
-        header = st.columns(widths)
+        table = st.container(border=True)  # a box around the whole table
+        header = table.columns(widths)
         for col, label in zip(header, ["**Name**", "**County**", "**Location**", "", ""]):
             col.markdown(label)
 
         for s in shown_sites:
-            row = st.columns(widths, vertical_alignment="center")
+            table.markdown('<hr class="row-line">', unsafe_allow_html=True)  # line between rows
+            row = table.columns(widths, vertical_alignment="center")
             row[0].write(s["name"])
             row[1].write(s["county"])
             row[2].write(s["location"])
-            if row[3].button("✏️", key=f"edit_{s['_id']}", help="Edit this site"):
+            if row[3].button("", icon=":material/edit:", key=f"edit_{s['_id']}", help="Edit this site"):
                 edit_site_dialog(s)
-            if row[4].button("🗑️", key=f"delete_{s['_id']}", help="Delete this site"):
+            if row[4].button("", icon=":material/delete:", key=f"delete_{s['_id']}", help="Delete this site"):
                 delete_site_dialog(s)
 
         # Download exactly what's shown (filters included) as a CSV file
@@ -400,27 +410,29 @@ if section == "🌱 Planting Records":
         show_flash("add_record")
 
     st.subheader("All planting records")
-    st.caption("Every planting event recorded so far. Use ✏️ to edit a record or 🗑️ to delete it. Use the filters on the left to narrow the list down.")
+    st.caption("Every planting event recorded so far. Use :material/edit: to edit a record or :material/delete: to delete it. Use the filters on the left to narrow the list down.")
 
     if not shown_records:
         st.info("No planting records to show.")
     else:
         # One row per record, with edit and delete buttons at the end
         widths = [3, 2, 1.5, 3, 2.5, 1, 1]
-        header = st.columns(widths)
+        table = st.container(border=True)  # a box around the whole table
+        header = table.columns(widths)
         for col, label in zip(header, ["**Site**", "**Date**", "**Trees**", "**Organised by**", "**Species**", "", ""]):
             col.markdown(label)
 
         for r in shown_records:
-            row = st.columns(widths, vertical_alignment="center")
+            table.markdown('<hr class="row-line">', unsafe_allow_html=True)  # line between rows
+            row = table.columns(widths, vertical_alignment="center")
             row[0].write(site_names_by_id.get(r["site_id"], "Unknown site"))
             row[1].write(r["date"].strftime("%Y-%m-%d"))
             row[2].write(f"{r['trees_planted']:,}")
             row[3].write(r.get("organiser", "Not recorded"))
             row[4].write(r.get("species") or "Not recorded")
-            if row[5].button("✏️", key=f"edit_record_btn_{r['_id']}", help="Edit this record"):
+            if row[5].button("", icon=":material/edit:", key=f"edit_record_btn_{r['_id']}", help="Edit this record"):
                 edit_record_dialog(r)
-            if row[6].button("🗑️", key=f"delete_record_btn_{r['_id']}", help="Delete this record"):
+            if row[6].button("", icon=":material/delete:", key=f"delete_record_btn_{r['_id']}", help="Delete this record"):
                 delete_record_dialog(r)
 
         # Download exactly what's shown (filters included) as a CSV file
@@ -499,14 +511,3 @@ if section == "ℹ️ About":
             "Each planting record links to its site through the site's ID."
         )
     st.markdown("📂 Code on GitHub: [james-mutunga/miti-log](https://github.com/james-mutunga/miti-log)")
-
-    st.header("The story")
-    st.write(
-        "This app started as my one-week Python project at Zindua School in September 2026. "
-        "I care about trees being cut down and never replaced, and this app is a small step "
-        "toward keeping track of the ones that do get planted."
-    )
-    st.write(
-        "In December 2026 I rebuilt it as Miti Log (\"miti\" is Swahili for trees) with what I'd learned since: planting sites instead of only forest "
-        "reserves, organisers, filters, edit and delete on every row, CSV downloads, and a faster database connection."
-    )
